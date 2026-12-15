@@ -4,7 +4,7 @@ setup-groundfog's `package.json` overrides `unzip-stream` with this package.
 `@actions/artifact` uses `unzip-stream` only to download artifacts, and the
 action only uploads them (diagnostics, in the post step). The real package
 depends on `binary` → `buffers@0.1.1`, which declares no licence, so
-shipping it fails `just licence-check` (ADR 0090).
+shipping it fails `src/licences.test.js` ([ADR 0090](https://github.com/groundfog-dev/groundfog/blob/main/docs/adr/0090-which-scans-fail-ci-and-which-only-report.md)).
 
 The stub is a direct dependency (`file:./stubs/unzip-stream`) and the
 override points at it with `$unzip-stream`. Don't drop the dependency or
