@@ -1,6 +1,6 @@
 name: setup-groundfog
 description: Install groundfog (local Google Cloud emulator), start it detached and export the environment that points clients at it.
-author: linuxuser586
+author: groundfog
 branding:
   icon: cloud
   color: green

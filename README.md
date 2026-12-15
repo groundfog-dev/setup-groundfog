@@ -1,7 +1,7 @@
 # setup-groundfog
 
-GitHub Action that installs [groundfog](https://github.com/groundfog-dev/groundfog), starts it in the background and exports
-the environment variables that point clients at it (SRS FR-CI-001, FR-CI-002, NFR-SEC-005).
+GitHub Action that installs [groundfog](https://groundfog.dev), a local emulator for Google Cloud
+(GCP), starts it in the background and exports the environment variables that point clients at it.
 
 ```yaml
 jobs:
@@ -78,7 +78,7 @@ Outputs: `version`, `gateway` (host:port), `data-dir`, `bin`.
 
 ## Signature verification
 
-Releases are Signed releases (NFR-SEC-005). The release workflow signs `SHA256SUMS` with keyless cosign and
+groundfog's releases are signed. The release workflow signs `SHA256SUMS` with keyless cosign and
 publishes the Sigstore bundle as `SHA256SUMS.sigstore.json`. On every run, cache hits included,
 the action fetches that bundle and verifies it against the exact bytes of `SHA256SUMS`, with
 Sigstore's trusted root fetched through TUF. The signer must be exactly
@@ -88,7 +88,7 @@ for a release made before the repository moved from `linuxuser586/gcpemu`,
 the tag being installed, issued by `https://token.actions.githubusercontent.com`. Past releases
 keep the first signer, and this action accepts both. A bundle signed for another tag, another workflow or another repository is rejected.
 
-- **v0.10.0 and later** are always Signed releases. A missing bundle, a bad signature, a signer mismatch,
+- **v0.10.0 and later** are always signed. A missing bundle, a bad signature, a signer mismatch,
   or a failure to reach Sigstore or the release fails the step.
 - **Releases before v0.10.0** are unsigned. When their bundle is missing the action logs a
   warning and checks only the `SHA256SUMS` digests, as before. When one is present, it is
@@ -120,11 +120,12 @@ sources.
 CI (`.github/workflows/ci.yml`) also runs the action end to end: it builds groundfog from the
 head of `groundfog-dev/groundfog`, serves it as release `v0.0.0-selftest` (with
 `verify-signature: false`, since it has no bundle) and uses the action with the fixtures in
-`test/` (`check.sh` asserts the environment, seed and config). Once a groundfog release exists,
-it also runs the action against the real latest release with verification on. The emulator's
+`test/` (`check.sh` asserts the environment, seed and config). It also runs the action against
+the latest groundfog release with verification on. The emulator's
 own CI runs this action, pinned by SHA, against each of its commits.
 
 Releases come from `.github/workflows/release.yml` on a `vX.Y.Z` tag: it checks `dist/`,
-publishes the GitHub release and moves the `vX` tag.
+publishes the GitHub release and moves the `vX` tag. Then list it on Marketplace by hand: edit the
+release on GitHub and tick **Publish this Action to the GitHub Marketplace**.
 
 Commits need a DCO sign-off (`git commit -s`).
