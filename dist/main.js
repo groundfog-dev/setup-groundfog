@@ -143,3 +143,49 @@ Other caches with similar key:`);for(let a of n?.artifactCaches||[])ee(`Cache Ke
 `)){let i=r.trim().match(/^([0-9a-f]{64})\s+\*?(\S+)$/);i&&(e[i[2].replace(/^.*\//,"")]=i[1])}return e}function k7e(t){let e=[],r=/"([^"]*)"|'([^']*)'|(\S+)/g,i;for(;(i=r.exec(t))!==null;)e.push(i[1]??i[2]??i[3]);return e}function dfe({instance:t,dataDir:e,services:r,seed:i,config:s,waitTimeout:n,extra:o}){let a=["start","--detach","--instance",t,"--data-dir",e,"--wait-timeout",n];r&&a.push("--services",r.replace(/\s+/g,"")),i&&a.push("--seed",i),s&&a.push("--config",s);let c=k7e(o||"");return c.some(l=>l==="--port"||l.startsWith("--port="))||a.push("--port","0"),a.concat(c)}function hfe(t){let e={};for(let r of t.split(`
 `)){let i=r.indexOf("=");i>0&&(e[r.slice(0,i)]=r.slice(i+1))}return e}function ffe({os:t,arch:e,digest:r,services:i}){let s=(i||"all").split(",").map(o=>o.trim()).filter(Boolean).sort().join(","),n=M7e("sha256").update(s).digest("hex").slice(0,12);return{key:`groundfog-images-${t}-${e}-${r.slice(0,16)}-${n}`,prefix:`groundfog-images-${t}-${e}-${r.slice(0,16)}-`}}var _7e=["linuxuser586/gcpemu","groundfog-dev/groundfog"];function pfe(t){let e=_7e.map(i=>`https://github.com/${i}/.github/workflows/release.yml@refs/tags/${t}`),r=i=>i.replace(/[.*+?^${}()|[\]\\/]/g,"\\$&");return{uris:e,pattern:`^(?:${e.map(r).join("|")})$`,issuer:"https://token.actions.githubusercontent.com"}}function O7e(t,e){let r=cfe(t),i=cfe(e);for(let s=0;s<3;s++)if(r.core[s]!==i.core[s])return r.core[s]-i.core[s];if(!r.pre.length||!i.pre.length)return i.pre.length-r.pre.length;for(let s=0;s<Math.min(r.pre.length,i.pre.length);s++){let n=r.pre[s],o=i.pre[s];if(n===o)continue;let a=/^\d+$/.test(n),c=/^\d+$/.test(o);return a&&c?Number(n)-Number(o):a!==c?a?-1:1:n<o?-1:1}return r.pre.length-i.pre.length}function cfe(t){let e=/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(t);if(!e)throw new Error(`"${t}" is not a semver tag (vX.Y.Z)`);return{core:[Number(e[1]),Number(e[2]),Number(e[3])],pre:e[4]?e[4].split("."):[]}}var UR="v0.10.0";function mfe(t){try{return O7e(t,UR)<0?"warn":"fail"}catch{return"fail"}}var gfe="groundfog-dev/groundfog";async function L7e(){let t=_D("cache"),e=pn("instance")||"default",r=pn("services"),{os:i,arch:s,asset:n}=lfe(process.platform,process.arch),o=process.env.RUNNER_TEMP||vu.mkdtempSync("/tmp/groundfog-"),a=pn("binary"),c;a?(a=Gd.resolve(a),c=await AV(a)):{bin:a,digest:c}=await U7e({os:i,arch:s,asset:n,temp:o,useCache:t}),m9(Gd.dirname(a)),zs("bin",a),Eg("bin",a);let l=(await yfe(a,["version"])).trim().replace(/^groundfog\s+/,"");Eg("version",l),Et(`groundfog ${l} (${a})`);let u=await Mo("docker",["info"],{silent:!0,ignoreReturnCode:!0}).catch(()=>1)===0;t&&u&&await z7e({os:i,arch:s,digest:c,services:r,temp:o});let A=Gd.join(o,`groundfog-${e}`);zs("dataDir",A),zs("instance",e),zs("docker",String(u)),A0("GROUNDFOG_INSTANCE",e),A0("GROUNDFOG_DATA_DIR",A),Eg("data-dir",A);let d=dfe({instance:e,dataDir:A,services:r,seed:pn("seed"),config:pn("config"),waitTimeout:pn("wait-timeout")||"120s",extra:pn("args")});zs("started","true");let h=await Mo(a,d,{ignoreReturnCode:!0,env:{...process.env,CI:"true"}});if(h!==0)throw zs("startFailed","true"),new Error(`groundfog start exited with ${h}; the diagnostics artifact has the log`);let f=hfe(await yfe(a,["env","--shell","github","--instance",e,"--data-dir",A],{GITHUB_ENV:""}));f.GROUNDFOG_ADMIN_TOKEN&&(Ql(f.GROUNDFOG_ADMIN_TOKEN),zs("adminToken",f.GROUNDFOG_ADMIN_TOKEN));for(let[m,y]of Object.entries(f))A0(m,y);Eg("gateway",f.GROUNDFOG_GATEWAY||""),zs("gateway",f.GROUNDFOG_GATEWAY||""),Et(`exported ${Object.keys(f).sort().join(", ")}`)}async function U7e({os:t,arch:e,asset:r,temp:i,useCache:s}){let n=await q7e(pn("version")||"latest"),o=`${pn("download-url").replace(/\/+$/,"")}/${n}`,a=await Ife(`${o}/SHA256SUMS`);_D("verify-signature")?await H7e({base:o,tag:n,sumsFile:a}):hi(`signature verification is off (verify-signature: false): ${n}'s SHA256SUMS is trusted as downloaded`);let l=Afe(a.toString("utf8"))[r];if(!l)throw new Error(`${o}/SHA256SUMS has no ${r}`);let u=Gd.join(process.env.RUNNER_TOOL_CACHE||i,"groundfog",l.slice(0,16)),A=Gd.join(u,"groundfog"),d=`groundfog-bin-${t}-${e}-${l}`;if(s&&!vu.existsSync(A)&&await AU([u],d).catch(m=>hi(`cache restore: ${m.message}`)),vu.existsSync(A)&&await AV(A)===l)return Et(`groundfog ${n} from cache`),{bin:A,digest:l};Et(`downloading ${o}/${r}`);let h=await Jre(`${o}/${r}`),f=await AV(h);if(f!==l)throw new Error(`${r}: sha256 ${f}, SHA256SUMS says ${l}`);return vu.mkdirSync(u,{recursive:!0}),vu.copyFileSync(h,A),vu.chmodSync(A,493),s&&await qre([u],d).catch(m=>hi(`cache save: ${m.message}`)),{bin:A,digest:l}}async function H7e({base:t,tag:e,sumsFile:r}){let i=`${t}/SHA256SUMS.sigstore.json`,s="set verify-signature: false to skip signature verification, e.g. on a runner that cannot reach Sigstore",n=pfe(e),o;try{o=await G7e(i,{notFound:null})}catch(u){throw new Error(`fetching the signature of ${e}'s SHA256SUMS: ${u.message} (${s})`)}if(o===null){if(mfe(e)==="warn"){hi(`${e} is an unsigned release (signing starts at ${UR}): no ${i}; checking SHA256SUMS digests only`);return}throw new Error(`${e} is unsigned: ${i} not found, and releases from ${UR} on are signed (${s})`)}let a;try{a=await Efe.verify(JSON.parse(o),r,{certificateIdentityURI:n.pattern,certificateIssuer:n.issuer})}catch(u){throw new Error(`signature of ${e}'s SHA256SUMS does not verify: ${u.message} (${s})`)}let c=a.identity?.subjectAlternativeName,l=a.identity?.extensions?.issuer;if(!n.uris.includes(c)||l!==n.issuer)throw new Error(`${e}'s SHA256SUMS is signed by ${c} (issuer ${l}), not ${n.uris.join(" or ")} (issuer ${n.issuer}) (${s})`);Et(`${e}'s SHA256SUMS is signed by ${c}`)}async function q7e(t){if(t!=="latest")return ufe(t);let e=await fetch(`https://api.github.com/repos/${gfe}/releases/latest`,{headers:{Accept:"application/vnd.github+json",Authorization:`Bearer ${pn("token")}`}});if(!e.ok)throw new Error(`latest release of ${gfe}: HTTP ${e.status} (set version, or binary)`);return(await e.json()).tag_name}async function z7e({os:t,arch:e,digest:r,services:i,temp:s}){let{key:n,prefix:o}=ffe({os:t,arch:e,digest:r,services:i}),a=await u0("docker",["images","--format","{{.Repository}}:{{.Tag}}"],{silent:!0,ignoreReturnCode:!0});zs("imagesBefore",JSON.stringify(a.stdout.split(`
 `).map(A=>A.trim()).filter(Boolean)));let c=Gd.join(s,"groundfog-images");zs("imagesKey",n),zs("imagesDir",c);let l;try{l=await AU([c],n,[o])}catch(A){hi(`image cache restore: ${A.message}`)}zs("imagesHit",String(l===n));let u=Gd.join(c,"images.tar");l&&vu.existsSync(u)&&(Et(`loading cached container images (${l})`),await Mo("docker",["load","-q","-i",u],{ignoreReturnCode:!0}))}async function G7e(t,e){let r=await Ife(t,e);return r===null?null:r.toString("utf8")}async function Ife(t,e={}){let r;for(let i=0;i<5;i++){i>0&&await new Promise(s=>setTimeout(s,i*2e3));try{let s=await fetch(t,{redirect:"follow",signal:AbortSignal.timeout(3e4)});if(s.ok)return Buffer.from(await s.arrayBuffer());if(s.status===404&&"notFound"in e)return e.notFound;if(r=new Error(`${t}: HTTP ${s.status}`),s.status===404)break}catch(s){r=new Error(`${t}: ${s.message}`)}}throw r}async function yfe(t,e,r={}){return(await u0(t,e,{silent:!0,env:{...process.env,...r}})).stdout}function AV(t){return new Promise((e,r)=>{let i=F7e("sha256");vu.createReadStream(t).on("error",r).on("data",s=>i.update(s)).on("end",()=>e(i.digest("hex")))})}L7e().catch(t=>g9(t.message));
+/*! Bundled license information:
+
+undici/lib/web/fetch/body.js:
+  (*! formdata-polyfill. MIT License. Jimmy Wärting <https://jimmy.warting.se/opensource> *)
+
+undici/lib/web/websocket/frame.js:
+  (*! ws. MIT License. Einar Otto Stangvik <einaros@gmail.com> *)
+
+content-type/dist/index.js:
+  (*!
+   * content-type
+   * Copyright(c) 2015 Douglas Christopher Wilson
+   * MIT Licensed
+   *)
+
+negotiator/lib/accept.js:
+  (*!
+   * negotiator
+   * Copyright(c) 2026 Blake Embrey
+   * MIT Licensed
+   *)
+
+negotiator/index.js:
+  (*!
+   * negotiator
+   * Copyright(c) 2012 Federico Romero
+   * Copyright(c) 2012-2014 Isaac Z. Schlueter
+   * Copyright(c) 2015 Douglas Christopher Wilson
+   * MIT Licensed
+   *)
+
+make-fetch-happen/lib/fetch.js:
+  (**
+   * @license
+   * Copyright (c) 2010-2012 Mikeal Rogers
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   * http://www.apache.org/licenses/LICENSE-2.0
+   * Unless required by applicable law or agreed to in writing,
+   * software distributed under the License is distributed on an "AS
+   * IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+   * express or implied. See the License for the specific language
+   * governing permissions and limitations under the License.
+   *)
+*/

@@ -1,29 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { fileURLToPath } from 'node:url'
 
 import { build } from 'esbuild'
+
+import { buildOptions } from '../build.js'
 
 // #1202, ADR 0090: unzip-stream is stubbed, which holds only while the
 // action never runs @actions/artifact's download path.
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-
-// The entry points and target of `npm run build`; minifying and the banner
-// don't change which modules are bundled.
-const { metafile } = await build({
-  absWorkingDir: root,
-  entryPoints: ['src/main.js', 'src/post.js'],
-  bundle: true,
-  platform: 'node',
-  target: 'node24',
-  format: 'esm',
-  outdir: 'dist',
-  write: false,
-  metafile: true,
-  logLevel: 'silent',
-})
+const { metafile } = await build({ ...buildOptions, logLevel: 'silent' })
 
 test('bundles ship none of the real unzip-stream or its dependencies', () => {
   for (const [out, { inputs }] of Object.entries(metafile.outputs)) {

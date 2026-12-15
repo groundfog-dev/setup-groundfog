@@ -117,6 +117,10 @@ The runner executes `dist/` as it is, so it is committed. After changing `src/`,
 `npm test` and `npm run build`, and commit `dist/`. CI fails when `dist/` doesn't match the
 sources.
 
+The build also writes `dist/THIRD-PARTY-NOTICES.txt`, the licence texts of the npm packages in the
+bundles. It fails when a bundled package ships no licence file: add the text to `licences/`, with
+its source in `licences/index.json`.
+
 CI (`.github/workflows/ci.yml`) also runs the action end to end: it builds groundfog from the
 head of `groundfog-dev/groundfog`, serves it as release `v0.0.0-selftest` (with
 `verify-signature: false`, since it has no bundle) and uses the action with the fixtures in

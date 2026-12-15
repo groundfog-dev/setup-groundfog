@@ -1,0 +1,27 @@
+{
+  "@nodable/entities": {
+    "license": "MIT",
+    "file": "nodable-entities.txt",
+    "source": "text from https://github.com/nodable/val-parsers"
+  },
+  "@npmcli/agent": {
+    "license": "ISC",
+    "file": "npmcli-agent.txt",
+    "source": "publishes no licence text; standard ISC text supplied by setup-groundfog, with the author from package.json"
+  },
+  "@sigstore/verify": {
+    "license": "Apache-2.0",
+    "file": "sigstore-verify.txt",
+    "source": "text from https://github.com/sigstore/sigstore-js"
+  },
+  "isarray": {
+    "license": "MIT",
+    "file": "isarray.txt",
+    "source": "text from its README.md"
+  },
+  "proxy-agent-negotiate": {
+    "license": "MIT",
+    "file": "proxy-agent-negotiate.txt",
+    "source": "publishes no licence text; standard MIT text supplied by setup-groundfog, with the author from package.json"
+  }
+}
