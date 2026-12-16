@@ -10,6 +10,15 @@
   "semanticCommits": "enabled",
   "enabledManagers": ["npm", "github-actions"],
   "ignorePaths": ["**/node_modules/**", "stubs/**"],
+  "packageRules": [
+    {
+      "description": "#7: CI tests the action on the Node of its node24 runtime, the newest the runner accepts. Renovate doesn't manage runs.using in action.yml.",
+      "matchManagers": ["github-actions"],
+      "matchFileNames": [".github/workflows/*.yml"],
+      "matchDepNames": ["node"],
+      "allowedVersions": "<25"
+    }
+  ],
   "vulnerabilityAlerts": {
     "schedule": ["at any time"],
     "dependencyDashboardApproval": false,
